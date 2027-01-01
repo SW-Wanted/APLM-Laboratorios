@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -10,6 +12,15 @@ android {
         version = release(37)
     }
 
+    // Credenciais do Supabase: lidas de local.properties, fora do controlo de versões
+    val localProps = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+
+    val url = localProps.getProperty("SUPABASE_URL", "")
+    val key = localProps.getProperty("SUPABASE_KEY", "")
+
     defaultConfig {
         applicationId = "ao.co.isptec.aplm.notessync"
         minSdk = 24
@@ -18,6 +29,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SUPABASE_URL", "\"$url\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"$key\"")
     }
 
     buildTypes {
@@ -31,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
