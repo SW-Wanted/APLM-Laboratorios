@@ -9,4 +9,4 @@
 | [Laboratório 02](./Laboratorio02) | Introdução ao Android: **Java**, **Gradle**, **Kotlin** e **Jetpack Compose**         | ✅ Concluído      |
 | [Laboratório 03](./Laboratorio03) | Componentes da Aplicação Android                                                      | ✅ Concluído      |
 | [Laboratório 04](./Laboratorio04) | Multithreading e armazenamento no Android                                             | ✅ Concluído      |
-| [Laboratório 05](./Laboratorio05) | Network (Servidor via API REST)                                                       | ⏳ Em progresso   |
+| [Laboratório 05](./Laboratorio05) | Network (Servidor via API REST)                                                       | ✅ Concluído      |
