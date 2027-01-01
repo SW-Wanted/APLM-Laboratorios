@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -38,6 +39,7 @@ fun NoteScreen(viewModel: NoteViewModel = viewModel(), innerPadding: PaddingValu
     val notes by viewModel.allNotes.collectAsState()
     val title by viewModel.noteTitle.collectAsState()
     val content by viewModel.noteContent.collectAsState()
+    val status by viewModel.status.collectAsState()
 
     Column(
         modifier = Modifier
@@ -45,9 +47,19 @@ fun NoteScreen(viewModel: NoteViewModel = viewModel(), innerPadding: PaddingValu
             .padding(innerPadding)
             .padding(16.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "Supabase Notes", style = MaterialTheme.typography.titleLarge)
+            IconButton(onClick = { viewModel.refresh() }) {
+                Icon(Icons.Default.Refresh, contentDescription = "Sincronizar")
+            }
+        }
         Text(
-            text = "Room Database Example",
-            style = MaterialTheme.typography.titleLarge,
+            text = status,
+            style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
