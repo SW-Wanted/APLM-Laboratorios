@@ -4,16 +4,27 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ao.co.isptec.aplm.notessync.data.Note
+import ao.co.isptec.aplm.notessync.data.NoteDatabase
+import ao.co.isptec.aplm.notessync.data.OfflineFirstNoteRepository
 import ao.co.isptec.aplm.notessync.data.SupabaseNoteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class NoteViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = SupabaseNoteRepository()
+    private val repository = OfflineFirstNoteRepository(
+        NoteDatabase.getDatabase(application).noteDao(),
+        SupabaseNoteRepository()
+    )
 
-    private val _allNotes = MutableStateFlow<List<Note>>(emptyList())
-    val allNotes: StateFlow<List<Note>> = _allNotes
+    // Observa a cache local: actualiza-se sozinha quando o Room muda
+    val allNotes: StateFlow<List<Note>> = repository.allNotes.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        emptyList()
+    )
 
     private val _noteTitle = MutableStateFlow("")
     val noteTitle: StateFlow<String> = _noteTitle
@@ -36,14 +47,13 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         _noteContent.value = content
     }
 
-    // A consulta remota emite uma só vez: a lista é recarregada após cada operação
     fun refresh() {
         viewModelScope.launch {
-            try {
-                _allNotes.value = repository.fetchAll()
-                _status.value = "Sincronizado com o Supabase"
+            _status.value = try {
+                repository.refresh()
+                "Sincronizado com o Supabase"
             } catch (e: Exception) {
-                _status.value = "Erro de ligação: ${e.message}"
+                "Sem ligação: a mostrar a cache local"
             }
         }
     }
@@ -58,9 +68,9 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
                     repository.insert(Note(title = title, content = content))
                     _noteTitle.value = ""
                     _noteContent.value = ""
-                    refresh()
+                    _status.value = "Nota guardada no Supabase e na cache"
                 } catch (e: Exception) {
-                    _status.value = "Erro ao guardar: ${e.message}"
+                    _status.value = "Sem ligação: a nota não foi guardada"
                 }
             }
         }
@@ -70,9 +80,9 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 repository.delete(note)
-                refresh()
+                _status.value = "Nota apagada"
             } catch (e: Exception) {
-                _status.value = "Erro ao apagar: ${e.message}"
+                _status.value = "Sem ligação: a nota não foi apagada"
             }
         }
     }
