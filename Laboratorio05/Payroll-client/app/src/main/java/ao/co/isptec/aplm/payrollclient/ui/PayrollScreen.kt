@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -68,6 +69,16 @@ fun PayrollScreen(viewModel: PayrollViewModel = viewModel()) {
                 .padding(padding)
         ) {
             if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(if (state.isAdmin) "Sessão: admin (ADMIN)" else "Sessão: user (USER)")
+                Switch(checked = state.isAdmin, onCheckedChange = viewModel::setAdmin)
+            }
             state.message?.let { StatusCard(it, state.isError) }
             TabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Funcionários") })

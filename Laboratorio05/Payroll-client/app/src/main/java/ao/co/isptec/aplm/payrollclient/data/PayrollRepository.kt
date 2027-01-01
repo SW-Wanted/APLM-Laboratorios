@@ -41,6 +41,8 @@ class PayrollRepository(private val api: PayrollApi = ApiClient.api) {
         val body = e.response()?.errorBody()?.string().orEmpty()
         val problem = runCatching { gson.fromJson(body, Problem::class.java) }.getOrNull()
         return when (e.code()) {
+            401 -> "401 Unauthorized: credenciais inválidas"
+            403 -> "403 Forbidden: o utilizador não tem permissão para esta operação"
             404 -> "404 Not Found: $body"
             405 -> "405 Method Not Allowed: ${problem?.detail ?: body}"
             else -> "Erro HTTP ${e.code()}: " +

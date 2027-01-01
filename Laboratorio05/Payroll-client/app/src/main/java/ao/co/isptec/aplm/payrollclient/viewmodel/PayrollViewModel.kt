@@ -2,6 +2,7 @@ package ao.co.isptec.aplm.payrollclient.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ao.co.isptec.aplm.payrollclient.data.ApiClient
 import ao.co.isptec.aplm.payrollclient.data.ApiException
 import ao.co.isptec.aplm.payrollclient.data.Employee
 import ao.co.isptec.aplm.payrollclient.data.Order
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okhttp3.Credentials
 
 data class PayrollUiState(
     val employees: List<Employee> = emptyList(),
@@ -18,6 +20,7 @@ data class PayrollUiState(
     val loading: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
+    val isAdmin: Boolean = false,
 )
 
 class PayrollViewModel(
@@ -61,6 +64,13 @@ class PayrollViewModel(
         val order = repository.completeOrder(id)
         _state.update { it.copy(orders = repository.orders()) }
         "Encomenda $id: ${order.status}"
+    }
+
+    fun setAdmin(admin: Boolean) {
+        ApiClient.credentials = if (admin) Credentials.basic("admin", "admin123")
+        else Credentials.basic("user", "user123")
+        _state.update { it.copy(isAdmin = admin) }
+        refresh()
     }
 
     // Lança a operação numa co-rotina do viewModelScope (thread principal). O Retrofit suspende
